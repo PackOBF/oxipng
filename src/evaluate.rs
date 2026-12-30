@@ -53,6 +53,7 @@ pub(crate) struct Evaluator {
     deflater: Deflater,
     optimize_alpha: bool,
     final_round: bool,
+    disable_checksums: bool, // PackOBF -- disable_checksums
     nth: AtomicUsize,
     executed: Arc<AtomicUsize>,
     best_candidate_size: Arc<AtomicMin>,
@@ -71,6 +72,7 @@ impl Evaluator {
         deflater: Deflater,
         optimize_alpha: bool,
         final_round: bool,
+        disable_checksums: bool, // PackOBF -- disable_checksums
     ) -> Self {
         #[cfg(feature = "parallel")]
         let eval_channel = channel();
@@ -80,6 +82,7 @@ impl Evaluator {
             deflater,
             optimize_alpha,
             final_round,
+            disable_checksums, // PackOBF -- disable_checksums
             nth: AtomicUsize::new(0),
             executed: Arc::new(AtomicUsize::new(0)),
             best_candidate_size: Arc::new(AtomicMin::new(None)),
@@ -131,6 +134,7 @@ impl Evaluator {
         let deflater = self.deflater;
         let optimize_alpha = self.optimize_alpha;
         let final_round = self.final_round;
+        let disable_checksums = self.disable_checksums; // PackOBF -- disable_checksums
         let executed = self.executed.clone();
         let best_candidate_size = self.best_candidate_size.clone();
         let description = description.to_string();
@@ -151,7 +155,7 @@ impl Evaluator {
                     return;
                 }
                 let (filtered, filter_used) = image.filter_image(filter.clone(), optimize_alpha);
-                let idat_data = deflater.deflate(&filtered, best_candidate_size.get(), false); // PackOBF -- disable_checksums
+                let idat_data = deflater.deflate(&filtered, best_candidate_size.get(), disable_checksums); // PackOBF -- disable_checksums
                 if let Ok(idat_data) = idat_data {
                     let estimated_output_size = image.estimated_output_size(&idat_data);
                     trace!(

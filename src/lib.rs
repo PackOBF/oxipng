@@ -413,6 +413,7 @@ fn optimize_raw(
         eval_deflater,
         false,
         opts.deflater == eval_deflater,
+        opts.disable_checksums, // PackOBF -- disable_checksums
     );
     let mut new_image = perform_reductions(image.clone(), opts, &deadline, &eval);
     let eval_result = eval.get_best_candidate();
@@ -482,6 +483,7 @@ fn perform_trials(
                 eval_deflater,
                 opts.optimize_alpha,
                 opts.deflater == eval_deflater,
+                opts.disable_checksums, // PackOBF -- disable_checksums
             );
             if let Some(result) = &eval_result {
                 eval.set_best_size(result.estimated_output_size);
@@ -516,7 +518,14 @@ fn perform_trials(
 
     // Perform full compression trials of selected filters and determine the best
     debug!("Trying {} filters with {}", filters.len(), opts.deflater);
-    let eval = Evaluator::new(deadline, filters, opts.deflater, opts.optimize_alpha, true);
+    let eval = Evaluator::new(
+        deadline,
+        filters,
+        opts.deflater,
+        opts.optimize_alpha,
+        true,
+        opts.disable_checksums, // PackOBF -- disable_checksums
+    );
     if let Some(max_size) = max_size {
         eval.set_best_size(max_size);
     }
